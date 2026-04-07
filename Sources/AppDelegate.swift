@@ -11834,6 +11834,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             return true
         }
 
+        if matchConfiguredShortcut(event: event, action: .focusPrevious) {
+            tabManager?.movePaneFocusPrevious()
+            return true
+        }
+        if matchConfiguredShortcut(event: event, action: .focusNext) {
+            tabManager?.movePaneFocusNext()
+            return true
+        }
+
         if matchConfiguredShortcut(event: event, action: .toggleSplitZoom) {
             let routedManager = preferredMainWindowContextForShortcutRouting(event: event)?.tabManager ?? tabManager
             _ = routedManager?.toggleFocusedSplitZoom()

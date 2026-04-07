@@ -111,6 +111,8 @@ enum KeyboardShortcutSettings {
         case focusRight
         case focusUp
         case focusDown
+        case focusPrevious
+        case focusNext
         case splitRight
         case splitDown, toggleSplitZoom
         case equalizeSplits
@@ -191,6 +193,8 @@ enum KeyboardShortcutSettings {
             case .focusRight: return String(localized: "shortcut.focusPaneRight.label", defaultValue: "Focus Pane Right")
             case .focusUp: return String(localized: "shortcut.focusPaneUp.label", defaultValue: "Focus Pane Up")
             case .focusDown: return String(localized: "shortcut.focusPaneDown.label", defaultValue: "Focus Pane Down")
+            case .focusPrevious: return String(localized: "shortcut.focusPanePrevious.label", defaultValue: "Focus Pane Previous")
+            case .focusNext: return String(localized: "shortcut.focusPaneNext.label", defaultValue: "Focus Pane Next")
             case .splitRight: return String(localized: "shortcut.splitRight.label", defaultValue: "Split Right")
             case .splitDown: return String(localized: "shortcut.splitDown.label", defaultValue: "Split Down")
             case .toggleSplitZoom: return String(localized: "shortcut.togglePaneZoom.label", defaultValue: "Toggle Pane Zoom")
@@ -320,6 +324,10 @@ enum KeyboardShortcutSettings {
                 return StoredShortcut(key: "↑", command: true, shift: false, option: true, control: false)
             case .focusDown:
                 return StoredShortcut(key: "↓", command: true, shift: false, option: true, control: false)
+            case .focusPrevious:
+                return StoredShortcut(key: "[", command: true, shift: false, option: false, control: false)
+            case .focusNext:
+                return StoredShortcut(key: "]", command: true, shift: false, option: false, control: false)
             case .splitRight:
                 return StoredShortcut(key: "d", command: true, shift: false, option: false, control: false)
             case .splitDown: return StoredShortcut(key: "d", command: true, shift: true, option: false, control: false)
@@ -350,9 +358,9 @@ enum KeyboardShortcutSettings {
             case .focusBrowserAddressBar:
                 return StoredShortcut(key: "l", command: true, shift: false, option: false, control: false)
             case .browserBack:
-                return StoredShortcut(key: "[", command: true, shift: false, option: false, control: false)
+                return StoredShortcut(key: "←", command: true, shift: false, option: false, control: false)
             case .browserForward:
-                return StoredShortcut(key: "]", command: true, shift: false, option: false, control: false)
+                return StoredShortcut(key: "→", command: true, shift: false, option: false, control: false)
             case .browserReload:
                 return StoredShortcut(key: "r", command: true, shift: false, option: false, control: false)
             case .browserZoomIn:

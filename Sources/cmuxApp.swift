@@ -5074,6 +5074,7 @@ struct SettingsView: View {
     @AppStorage("sidebarTintHexDark") private var sidebarTintHexDark: String?
     @AppStorage("sidebarTintOpacity") private var sidebarTintOpacity = SidebarTintDefaults.opacity
     @AppStorage("sidebarMatchTerminalBackground") private var sidebarMatchTerminalBackground = false
+    @AppStorage("sidebarTopScrimEnabled") private var sidebarTopScrimEnabled = false
     @AppStorage(RightSidebarBetaFeatureSettings.dockEnabledKey)
     private var rightSidebarDockEnabled = RightSidebarBetaFeatureSettings.defaultDockEnabled
 
@@ -6252,6 +6253,19 @@ struct SettingsView: View {
                             subtitle: String(localized: "settings.sidebarAppearance.matchTerminalBackground.subtitle", defaultValue: "Use the same background color and transparency as the terminal.")
                         ) {
                             Toggle("", isOn: $sidebarMatchTerminalBackground)
+                                .labelsHidden()
+                                .toggleStyle(.switch)
+                                .controlSize(.small)
+                        }
+
+                        SettingsCardDivider()
+
+                        SettingsCardRow(
+                            configurationReview: .settingsOnly,
+                            String(localized: "settings.sidebarAppearance.topScrim", defaultValue: "Top Scrim"),
+                            subtitle: String(localized: "settings.sidebarAppearance.topScrim.subtitle", defaultValue: "Show a blur overlay at the top of the sidebar behind the traffic light controls.")
+                        ) {
+                            Toggle("", isOn: $sidebarTopScrimEnabled)
                                 .labelsHidden()
                                 .toggleStyle(.switch)
                                 .controlSize(.small)
