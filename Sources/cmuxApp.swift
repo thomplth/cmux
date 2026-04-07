@@ -24,7 +24,7 @@ enum WorkspacePresentationModeSettings {
         case minimal
     }
 
-    static let defaultMode: Mode = .standard
+    static let defaultMode: Mode = .minimal
 
     static func mode(for rawValue: String?) -> Mode {
         Mode(rawValue: rawValue ?? "") ?? defaultMode
@@ -2759,7 +2759,7 @@ private struct AboutPanelView: View {
 }
 
 private struct SidebarDebugView: View {
-    @AppStorage("sidebarMatchTerminalBackground") private var matchTerminalBackground = false
+    @AppStorage("sidebarMatchTerminalBackground") private var matchTerminalBackground = true
     @AppStorage("sidebarPreset") private var sidebarPreset = SidebarPresetOption.nativeSidebar.rawValue
     @AppStorage("sidebarTintOpacity") private var sidebarTintOpacity = SidebarTintDefaults.opacity
     @AppStorage("sidebarTintHex") private var sidebarTintHex = SidebarTintDefaults.hex
@@ -6117,7 +6117,7 @@ struct SettingsView: View {
         sidebarTintHexLight = nil
         sidebarTintHexDark = nil
         sidebarTintOpacity = SidebarTintDefaults.opacity
-        sidebarMatchTerminalBackground = false
+        sidebarMatchTerminalBackground = true
         showOpenAccessConfirmation = false
         pendingOpenAccessMode = nil
         socketPasswordDraft = ""

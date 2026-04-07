@@ -26,6 +26,10 @@ final class WindowDecorationsController {
         }
         observers.append(center.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main, using: handler))
         observers.append(center.addObserver(forName: NSWindow.didBecomeMainNotification, object: nil, queue: .main, using: handler))
+        // Re-apply when presentation mode (e.g. minimal mode) changes.
+        observers.append(center.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.attachToExistingWindows()
+        })
     }
 
     private func attachToExistingWindows() {
@@ -82,6 +86,11 @@ final class WindowDecorationsController {
             return true
         }
         if window.styleMask.contains(.nonactivatingPanel) {
+            return true
+        }
+        // Hide traffic lights on main terminal windows when minimal mode is active.
+        if window.identifier?.rawValue != "cmux.settings",
+           WorkspacePresentationModeSettings.mode() == .minimal {
             return true
         }
         return false
