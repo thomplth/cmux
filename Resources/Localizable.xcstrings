@@ -66114,6 +66114,28 @@
         }
       }
     },
+    "shortcut.focusPaneNext.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus Pane Next"
+          }
+        }
+      }
+    },
+    "shortcut.focusPanePrevious.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus Pane Previous"
+          }
+        }
+      }
+    },
     "shortcut.focusPaneRight.label": {
       "extractionState": "manual",
       "localizations": {
@@ -83963,6 +83985,28 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Use the same background color and transparency as the terminal."
+          }
+        }
+      }
+    },
+    "settings.sidebarAppearance.topScrim": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top Scrim"
+          }
+        }
+      }
+    },
+    "settings.sidebarAppearance.topScrim.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show a blur overlay at the top of the sidebar behind the traffic light controls."
           }
         }
       }

@@ -11247,6 +11247,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             return true
         }
 
+        if matchConfiguredShortcut(event: event, action: .focusPrevious) {
+            tabManager?.movePaneFocusPrevious()
+            return true
+        }
+        if matchConfiguredShortcut(event: event, action: .focusNext) {
+            tabManager?.movePaneFocusNext()
+            return true
+        }
+
         if matchConfiguredShortcut(event: event, action: .toggleSplitZoom) {
             _ = tabManager?.toggleFocusedSplitZoom()
 #if DEBUG
@@ -11338,7 +11347,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             }
         }
 
-        if matchConfiguredShortcut(event: event, action: .browserBack) {
+        if matchConfiguredDirectionalShortcut(event: event, action: .browserBack, arrowGlyph: "←", arrowKeyCode: 123) {
             guard let focusedBrowserPanel = tabManager?.focusedBrowserPanel else {
                 return false
             }
@@ -11346,7 +11355,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             return true
         }
 
-        if matchConfiguredShortcut(event: event, action: .browserForward) {
+        if matchConfiguredDirectionalShortcut(event: event, action: .browserForward, arrowGlyph: "→", arrowKeyCode: 124) {
             guard let focusedBrowserPanel = tabManager?.focusedBrowserPanel else {
                 return false
             }
