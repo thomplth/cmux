@@ -251,9 +251,23 @@ if [[ -f "$MACOS_ARCHIVE" ]]; then
     echo "error: xcrun is required to refresh libghostty archive index." >&2
     exit 1
   fi
+  # xcrun --find ranlib can fail when xcode-select points at CommandLineTools with a
+  # stale SDK version (e.g. MacOSX15.5) that doesn't exist in the active Xcode.
+  # Fall back to the well-known toolchain path so ranlib still works in that case.
   if ! XCODE_RANLIB="$(xcrun --find ranlib 2>/dev/null)"; then
-    echo "error: could not locate ranlib via xcrun." >&2
-    exit 1
+    TOOLCHAIN_RANLIB="$(xcode-select -p 2>/dev/null)/Toolchains/XcodeDefault.xctoolchain/usr/bin/ranlib"
+    if [[ -x "$TOOLCHAIN_RANLIB" ]]; then
+      XCODE_RANLIB="$TOOLCHAIN_RANLIB"
+    else
+      # Last resort: check the default Xcode.app location directly
+      FALLBACK_RANLIB="/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ranlib"
+      if [[ -x "$FALLBACK_RANLIB" ]]; then
+        XCODE_RANLIB="$FALLBACK_RANLIB"
+      else
+        echo "error: could not locate ranlib via xcrun or toolchain fallback." >&2
+        exit 1
+      fi
+    fi
   fi
   "$XCODE_RANLIB" "$MACOS_ARCHIVE"
 fi
