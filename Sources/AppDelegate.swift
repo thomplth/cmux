@@ -2481,6 +2481,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        applyDefaultsMigrationIfNeeded()
         let env = ProcessInfo.processInfo.environment
         let isRunningUnderXCTest = isRunningUnderXCTest(env)
         let telemetryEnabled = TelemetrySettings.enabledForCurrentLaunch
@@ -2938,6 +2939,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             NSApp.reply(toApplicationShouldTerminate: shouldQuit)
         }
         return .terminateLater
+    }
+
+    /// Applies one-time default value migrations for settings whose defaults changed across versions.
+    /// Each migration is gated by a flag key so it runs exactly once per install.
+    private func applyDefaultsMigrationIfNeeded() {
+        let defaults = UserDefaults.standard
+        // v1: sidebarMatchTerminalBackground and sidebarTopScrimEnabled new defaults
+        let migrationKey = "defaultsMigrationApplied_v1"
+        if !defaults.bool(forKey: migrationKey) {
+            defaults.set(true, forKey: "sidebarMatchTerminalBackground")
+            defaults.set(false, forKey: "sidebarTopScrimEnabled")
+            defaults.set(WorkspacePresentationModeSettings.Mode.minimal.rawValue,
+                         forKey: WorkspacePresentationModeSettings.modeKey)
+            defaults.set(true, forKey: migrationKey)
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {

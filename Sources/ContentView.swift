@@ -9944,9 +9944,9 @@ struct VerticalTabsSidebar: View {
             GeometryReader { proxy in
                 ScrollView {
                     VStack(spacing: 0) {
-                        // Space for traffic lights / fullscreen controls
+                        // Space for traffic lights / fullscreen controls (hidden in minimal mode)
                         Spacer()
-                            .frame(height: trafficLightPadding)
+                            .frame(height: isMinimalMode ? 0 : trafficLightPadding)
 
                         // Workspaces are bounded, so prefer a non-lazy stack here.
                         // LazyVStack + drag-state invalidations can recurse through layout.
