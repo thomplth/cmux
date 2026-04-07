@@ -5570,6 +5570,40 @@ class TabManager: ObservableObject {
         tab.moveFocus(direction: direction)
     }
 
+    /// Focus the previous pane: tries Up first, then Left; if neither has a neighbour, cycles
+    /// to the last pane in reading order (wrapping A|B|C: prev from A → C).
+    func movePaneFocusPrevious() {
+        guard let selectedTabId,
+              let tab = tabs.first(where: { $0.id == selectedTabId }),
+              let focusedPaneId = tab.bonsplitController.focusedPaneId else { return }
+        if tab.bonsplitController.adjacentPane(to: focusedPaneId, direction: .up) != nil {
+            tab.moveFocus(direction: .up)
+        } else if tab.bonsplitController.adjacentPane(to: focusedPaneId, direction: .left) != nil {
+            tab.moveFocus(direction: .left)
+        } else {
+            let allPanes = tab.bonsplitController.allPaneIds
+            guard allPanes.count > 1, let idx = allPanes.firstIndex(of: focusedPaneId) else { return }
+            tab.bonsplitController.focusPane(allPanes[(idx - 1 + allPanes.count) % allPanes.count])
+        }
+    }
+
+    /// Focus the next pane: tries Down first, then Right; if neither has a neighbour, cycles
+    /// to the first pane in reading order (wrapping A|B|C: next from C → A).
+    func movePaneFocusNext() {
+        guard let selectedTabId,
+              let tab = tabs.first(where: { $0.id == selectedTabId }),
+              let focusedPaneId = tab.bonsplitController.focusedPaneId else { return }
+        if tab.bonsplitController.adjacentPane(to: focusedPaneId, direction: .down) != nil {
+            tab.moveFocus(direction: .down)
+        } else if tab.bonsplitController.adjacentPane(to: focusedPaneId, direction: .right) != nil {
+            tab.moveFocus(direction: .right)
+        } else {
+            let allPanes = tab.bonsplitController.allPaneIds
+            guard allPanes.count > 1, let idx = allPanes.firstIndex(of: focusedPaneId) else { return }
+            tab.bonsplitController.focusPane(allPanes[(idx + 1) % allPanes.count])
+        }
+    }
+
     // MARK: - Recent Tab History Navigation
 
     private func recordTabInHistory(_ tabId: UUID) {

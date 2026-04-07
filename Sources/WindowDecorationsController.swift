@@ -485,6 +485,11 @@ final class WindowDecorationsController {
         if window.styleMask.contains(.nonactivatingPanel) {
             return true
         }
+        // Hide traffic lights on main terminal windows when minimal mode is active.
+        if window.identifier?.rawValue != "cmux.settings",
+           WorkspacePresentationModeSettings.mode() == .minimal {
+            return true
+        }
         return false
     }
 }
