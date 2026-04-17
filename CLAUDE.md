@@ -263,3 +263,47 @@ Notes:
 - README download button points to `releases/latest/download/cmux-macos.dmg`.
 - Versioning: bump the minor version for updates unless explicitly asked otherwise.
 - Changelog: update `CHANGELOG.md`; docs changelog is rendered from it.
+
+## Personal fork release process (thomplth/cmux)
+
+This repo is a personal fork. The upstream CI workflows use WarpBuild (`warp-macos-*`) and
+Depot (`depot-macos-latest`) runners that are **not available** on this fork — CI jobs will
+sit pending indefinitely. Do not wait for CI to pass; merge and tag manually.
+
+**Do not credit contributors** in the changelog or PR body. This is a single-user fork.
+
+### Building and releasing locally (arm64 only, no notarization)
+
+```bash
+# 1. Merge release branch, switch to main
+gh pr merge <N> --squash --delete-branch
+git checkout main && git pull
+
+# 2. Build arm64 Release (no code signing yet)
+xcodebuild -scheme cmux -configuration Release -derivedDataPath build-release \
+  -destination 'generic/platform=macOS' \
+  -clonedSourcePackagesDirPath .spm-cache \
+  ARCHS="arm64" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build
+
+# 3. Sign with local Developer ID cert (no notarization needed for personal use)
+SIGNING_IDENTITY="Developer ID Application: Time Base Technology Limited (5UAR78B6YU)"
+APP="build-release/Build/Products/Release/cmux.app"
+codesign --force --options runtime --timestamp --sign "$SIGNING_IDENTITY" --entitlements cmux.entitlements "$APP/Contents/Resources/bin/cmux"
+codesign --force --options runtime --timestamp --sign "$SIGNING_IDENTITY" --entitlements cmux.entitlements "$APP/Contents/Resources/bin/ghostty"
+codesign --force --options runtime --timestamp --sign "$SIGNING_IDENTITY" --entitlements cmux.entitlements --deep "$APP"
+codesign --verify --deep --strict "$APP"
+
+# 4. Create DMG (install create-dmg first if needed: npm install -g create-dmg@8.0.0)
+create-dmg --identity="$SIGNING_IDENTITY" "$APP" ./
+mv "cmux *.dmg" cmux-macos.dmg
+
+# 5. Tag and create GitHub release
+git tag vX.Y.Z && git push origin vX.Y.Z
+gh release create vX.Y.Z cmux-macos.dmg --title "vX.Y.Z" --notes "..."
+
+# 6. Clean up build artifacts
+rm -rf build-release cmux-macos.dmg
+```
+
+macOS will show a Gatekeeper warning on first open since the DMG is not notarized.
+Right-click → Open to bypass it, or run: `xattr -dr com.apple.quarantine /Applications/cmux.app`
