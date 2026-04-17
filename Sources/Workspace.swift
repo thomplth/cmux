@@ -294,6 +294,7 @@ extension Workspace {
 
         return SessionWorkspaceSnapshot(
             processTitle: processTitle,
+            defaultTitle: defaultTitle,
             customTitle: customTitle,
             customDescription: customDescription,
             customColor: customColor,
@@ -334,6 +335,9 @@ extension Workspace {
         applySessionDividerPositions(snapshotNode: snapshot.layout, liveNode: bonsplitController.treeSnapshot())
 
         applyProcessTitle(snapshot.processTitle)
+        if let dt = snapshot.defaultTitle, !dt.isEmpty {
+            defaultTitle = dt
+        }
         setCustomTitle(snapshot.customTitle)
         setCustomDescription(snapshot.customDescription)
         setCustomColor(snapshot.customColor)
@@ -6655,6 +6659,7 @@ final class Workspace: Identifiable, ObservableObject {
                 .removeDuplicates()
                 .map { _ in () }
                 .eraseToAnyPublisher(),
+            sidebarObservationSignal($panelTitles),
             sidebarObservationSignal($panelDirectories),
             sidebarObservationSignal($statusEntries),
             sidebarObservationSignal($metadataBlocks),
@@ -6714,6 +6719,9 @@ final class Workspace: Identifiable, ObservableObject {
     }
 
     private var processTitle: String
+    /// The immutable "Terminal N" label assigned at creation. Never updated by terminal OSC.
+    /// Row 1 of the sidebar shows this when no customTitle is set.
+    private(set) var defaultTitle: String
 
     private enum SurfaceKind {
         static let terminal = "terminal"
@@ -6835,6 +6843,7 @@ final class Workspace: Identifiable, ObservableObject {
         self.id = UUID()
         self.portOrdinal = portOrdinal
         self.processTitle = title
+        self.defaultTitle = title
         self.title = title
         self.customTitle = nil
         self.customDescription = nil
@@ -7476,6 +7485,40 @@ final class Workspace: Identifiable, ObservableObject {
     var hasCustomTitle: Bool {
         let trimmed = customTitle?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return !trimmed.isEmpty
+    }
+
+    /// The best auto-detected activity title from all panes, used in sidebar row 2.
+    /// Prefers Claude/Codex sessions; otherwise uses the highest-priority non-default pane title.
+    /// Returns nil when there is nothing interesting to show (no non-default titles).
+    var prioritizedAutoTitle: String? {
+        let ordered = sidebarOrderedPanelIds()
+        // Collect non-empty panel titles in spatial priority order (left→right, top→bottom).
+        let allTitles = ordered.compactMap { id -> String? in
+            guard let t = panelTitles[id], !t.isEmpty else { return nil }
+            return t
+        }
+        // Strip titles that look like the default "Terminal N" pattern or match this workspace's
+        // own defaultTitle so row 2 stays silent for a plain idle terminal.
+        let interesting = allTitles.filter { t in
+            t != defaultTitle && !isTerminalDefaultTitle(t)
+        }
+        guard !interesting.isEmpty else { return nil }
+        // Prefer Claude / Codex sessions in priority order, then fall back to first interesting.
+        let claudeTitle = interesting.first { t in
+            let lower = t.lowercased()
+            return lower.contains("claude") || lower.contains("codex")
+        }
+        return claudeTitle ?? interesting.first
+    }
+
+    private func isTerminalDefaultTitle(_ title: String) -> Bool {
+        guard title.hasPrefix("Terminal") else { return false }
+        let rest = title.dropFirst("Terminal".count)
+        if rest.isEmpty { return true }
+        if rest.first == " " {
+            return rest.dropFirst().allSatisfy { $0.isNumber }
+        }
+        return false
     }
 
     var hasCustomDescription: Bool {

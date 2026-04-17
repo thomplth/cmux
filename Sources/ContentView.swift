@@ -12724,7 +12724,7 @@ private struct TabItemView: View, Equatable {
                         .safeHelp(protectedWorkspaceTooltip)
                 }
 
-                Text(tab.title)
+                Text(tab.customTitle ?? tab.defaultTitle)
                     .font(.system(size: 12.5, weight: titleFontWeight))
                     .foregroundColor(activePrimaryTextColor)
                     .lineLimit(1)
@@ -12769,6 +12769,14 @@ private struct TabItemView: View, Equatable {
                 }
                 .animation(.easeInOut(duration: 0.14), value: showsModifierShortcutHints || alwaysShowShortcutHints)
                 .frame(width: trailingAccessoryWidth, height: 16, alignment: .trailing)
+            }
+
+            if let autoTitle = tab.prioritizedAutoTitle {
+                Text(autoTitle)
+                    .font(.system(size: 10))
+                    .foregroundColor(Color(red: 0xD7/255.0, green: 0x77/255.0, blue: 0x57/255.0))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
             }
 
             if let description = tab.customDescription {
