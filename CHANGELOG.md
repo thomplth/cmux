@@ -2,6 +2,11 @@
 
 All notable changes to cmux are documented here.
 
+## [0.63.4] - 2026-04-17
+
+### Added
+- Sidebar workspace rows now show two lines: a fixed label on top (customizable via Cmd+Shift+R, defaults to "Terminal N") and an auto-detected activity title below it in Claude orange. The activity row prefers Claude/Codex sessions over other running commands, and follows left→right top→bottom pane priority.
+
 ## [0.63.3] - 2026-04-17
 
 ### Added
