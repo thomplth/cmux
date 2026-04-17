@@ -11987,6 +11987,7 @@ struct SidebarWorkspaceSnapshotBuilder {
     struct Snapshot: Equatable {
         let presentationKey: PresentationKey
         let title: String
+        let prioritizedAutoTitle: String?
         let customDescription: String?
         let isPinned: Bool
         let customColorHex: String?
@@ -12366,6 +12367,14 @@ private struct TabItemView: View, Equatable {
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .layoutPriority(1)
+            }
+
+            if let autoTitle = workspaceSnapshot.prioritizedAutoTitle {
+                Text(autoTitle)
+                    .font(.system(size: 10))
+                    .foregroundColor(Color(red: 0xD7/255.0, green: 0x77/255.0, blue: 0x57/255.0))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
             }
 
             if let description = workspaceSnapshot.customDescription {
@@ -13330,6 +13339,7 @@ private struct TabItemView: View, Equatable {
         return SidebarWorkspaceSnapshotBuilder.Snapshot(
             presentationKey: workspaceSnapshotPresentationKey,
             title: tab.title,
+            prioritizedAutoTitle: tab.prioritizedAutoTitle,
             customDescription: settings.showsWorkspaceDescription ? sidebarVisibleCustomDescription : nil,
             isPinned: tab.isPinned,
             customColorHex: tab.customColor,

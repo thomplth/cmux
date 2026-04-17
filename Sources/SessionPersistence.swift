@@ -340,6 +340,7 @@ indirect enum SessionWorkspaceLayoutSnapshot: Codable, Sendable {
 
 struct SessionWorkspaceSnapshot: Codable, Sendable {
     var processTitle: String
+    var defaultTitle: String?
     var customTitle: String?
     var customDescription: String?
     var customColor: String?
