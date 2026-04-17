@@ -2,6 +2,21 @@
 
 All notable changes to cmux are documented here.
 
+## [0.63.3] - 2026-04-17
+
+### Added
+- Focus Pane Previous/Next shortcuts for cycling through split panes
+- Sidebar top scrim toggle
+- Hide controls in minimal mode
+
+### Changed
+- New defaults applied for existing users in minimal mode
+
+### Fixed
+- Fix pane cycle Previous: cycling back from a pane now lands on the bottom-most pane of the adjacent column, not the top (e.g. C → B instead of C → A in an A/B|C layout)
+- Fix top padding in minimal mode
+- Fix sidebar PR status polling rate limits
+
 ## [0.63.2] - 2026-04-06
 
 ### Added
