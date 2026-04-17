@@ -17,11 +17,6 @@ All notable changes to cmux are documented here.
 - Fix top padding in minimal mode
 - Fix sidebar PR status polling rate limits
 
-### Thanks to 2 contributors!
-
-- [@austinywang](https://github.com/austinywang)
-- [@lawrencecchen](https://github.com/lawrencecchen)
-
 ## [0.63.2] - 2026-04-06
 
 ### Added
