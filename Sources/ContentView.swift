@@ -12371,8 +12371,12 @@ private struct TabItemView: View, Equatable {
 
             if let autoTitle = workspaceSnapshot.prioritizedAutoTitle {
                 Text(autoTitle)
-                    .font(.system(size: 10))
-                    .foregroundColor(Color(red: 0xD7/255.0, green: 0x77/255.0, blue: 0x57/255.0))
+                    .font(.system(size: 12.5, weight: .regular))
+                    .foregroundColor(
+                        usesInvertedActiveForeground
+                            ? activePrimaryTextColor
+                            : Color(red: 0xD7/255.0, green: 0x77/255.0, blue: 0x57/255.0)
+                    )
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
