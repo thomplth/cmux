@@ -376,15 +376,22 @@ codesign --force --options runtime --timestamp --sign "$SIGNING_IDENTITY" --enti
 codesign --force --options runtime --timestamp --sign "$SIGNING_IDENTITY" --entitlements cmux.entitlements --deep "$APP"
 codesign --verify --deep --strict "$APP"
 
-# 4. Create DMG (install create-dmg first if needed: npm install -g create-dmg@8.0.0)
+# 4. Install to /Applications (kills running instance)
+pkill -x cmux 2>/dev/null || true
+sleep 0.5
+rm -rf /Applications/cmux.app
+cp -R "$APP" /Applications/cmux.app
+open /Applications/cmux.app
+
+# 5. Create DMG (install create-dmg first if needed: npm install -g create-dmg@8.0.0)
 create-dmg --identity="$SIGNING_IDENTITY" "$APP" ./
 mv "cmux *.dmg" cmux-macos.dmg
 
-# 5. Tag and create GitHub release
+# 6. Tag and create GitHub release
 git tag vX.Y.Z && git push origin vX.Y.Z
 gh release create vX.Y.Z cmux-macos.dmg --title "vX.Y.Z" --notes "..."
 
-# 6. Clean up build artifacts
+# 7. Clean up build artifacts
 rm -rf build-release cmux-macos.dmg
 ```
 
