@@ -246,6 +246,63 @@ final class PaneFocusFallbackNavigationTests: XCTestCase {
             "movePaneFocusPrevious in a single-pane workspace should leave focus unchanged"
         )
     }
+
+    // MARK: - Nested split cycling (A / B | C)
+
+    /// In a layout where A is on the left and B|C are stacked vertically on the right,
+    /// movePaneFocusNext should cycle through all three: A→B→C→A.
+    func testFocusNextVisitsAllPanesInNestedSplit() {
+        let manager = TabManager()
+        guard let workspace = manager.selectedWorkspace,
+              let panelAId = workspace.focusedPanelId,
+              let panelB = workspace.newTerminalSplit(from: panelAId, orientation: .horizontal),
+              let panelC = workspace.newTerminalSplit(from: panelB.id, orientation: .vertical) else {
+            XCTFail("Expected horizontal then vertical split to succeed")
+            return
+        }
+
+        guard let paneAId = workspace.paneId(forPanelId: panelAId) else {
+            XCTFail("Expected pane ID for panel A")
+            return
+        }
+        workspace.bonsplitController.focusPane(paneAId)
+
+        manager.movePaneFocusNext()
+        XCTAssertEqual(workspace.focusedPanelId, panelB.id, "A → B")
+
+        manager.movePaneFocusNext()
+        XCTAssertEqual(workspace.focusedPanelId, panelC.id, "B → C")
+
+        manager.movePaneFocusNext()
+        XCTAssertEqual(workspace.focusedPanelId, panelAId, "C → A (wrap)")
+    }
+
+    /// In the same A / B | C layout, movePaneFocusPrevious should cycle C→B→A→C.
+    func testFocusPreviousVisitsAllPanesInNestedSplit() {
+        let manager = TabManager()
+        guard let workspace = manager.selectedWorkspace,
+              let panelAId = workspace.focusedPanelId,
+              let panelB = workspace.newTerminalSplit(from: panelAId, orientation: .horizontal),
+              let panelC = workspace.newTerminalSplit(from: panelB.id, orientation: .vertical) else {
+            XCTFail("Expected horizontal then vertical split to succeed")
+            return
+        }
+
+        guard let paneCId = workspace.paneId(forPanelId: panelC.id) else {
+            XCTFail("Expected pane ID for panel C")
+            return
+        }
+        workspace.bonsplitController.focusPane(paneCId)
+
+        manager.movePaneFocusPrevious()
+        XCTAssertEqual(workspace.focusedPanelId, panelB.id, "C → B")
+
+        manager.movePaneFocusPrevious()
+        XCTAssertEqual(workspace.focusedPanelId, panelAId, "B → A")
+
+        manager.movePaneFocusPrevious()
+        XCTAssertEqual(workspace.focusedPanelId, panelC.id, "A → C (wrap)")
+    }
 }
 
 // MARK: - Default value assertions
@@ -303,6 +360,16 @@ final class FocusPreviousNextShortcutDefaultTests: XCTestCase {
         XCTAssertTrue(shortcut.command)
         XCTAssertFalse(shortcut.shift)
         XCTAssertFalse(shortcut.option)
+        XCTAssertFalse(shortcut.control)
+    }
+
+    /// pinWorkspace default must be Cmd+Option+O
+    func testPinWorkspaceDefaultIsCmdOptionO() {
+        let shortcut = KeyboardShortcutSettings.Action.pinWorkspace.defaultShortcut
+        XCTAssertEqual(shortcut.key, "o")
+        XCTAssertTrue(shortcut.command)
+        XCTAssertFalse(shortcut.shift)
+        XCTAssertTrue(shortcut.option)
         XCTAssertFalse(shortcut.control)
     }
 }

@@ -1135,7 +1135,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             configureUserNotifications()
             installMenuBarVisibilityObserver()
             syncApplicationPresentationPreferences()
-            updateController.startUpdaterIfNeeded()
+            // updateController.startUpdaterIfNeeded()
         }
         titlebarAccessoryController.start()
         windowDecorationsController.start()
@@ -1567,6 +1567,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             defaults.set(WorkspacePresentationModeSettings.Mode.minimal.rawValue,
                          forKey: WorkspacePresentationModeSettings.modeKey)
             defaults.set(true, forKey: migrationKey)
+        }
+        // v2: default workspace selection color to Claude orange
+        let v2Key = "defaultsMigrationApplied_v2"
+        if !defaults.bool(forKey: v2Key) {
+            if defaults.string(forKey: "sidebarSelectionColorHex") == nil {
+                defaults.set("#D87C5E", forKey: "sidebarSelectionColorHex")
+            }
+            defaults.set(true, forKey: v2Key)
         }
     }
 
@@ -11751,6 +11759,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                     return false
                 }
             }
+            return true
+        }
+
+        if matchConfiguredShortcut(event: event, action: .pinWorkspace) {
+            tabManager?.togglePinCurrentWorkspace()
             return true
         }
 

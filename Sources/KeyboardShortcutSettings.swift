@@ -99,6 +99,7 @@ enum KeyboardShortcutSettings {
         case renameTab
         case renameWorkspace
         case editWorkspaceDescription
+        case pinWorkspace
         case closeTab
         case closeOtherTabsInPane
         case closeWorkspace
@@ -183,6 +184,7 @@ enum KeyboardShortcutSettings {
             case .renameTab: return String(localized: "shortcut.renameTab.label", defaultValue: "Rename Tab")
             case .renameWorkspace: return String(localized: "shortcut.renameWorkspace.label", defaultValue: "Rename Workspace")
             case .editWorkspaceDescription: return String(localized: "shortcut.editWorkspaceDescription.label", defaultValue: "Edit Workspace Description")
+            case .pinWorkspace: return String(localized: "shortcut.pinWorkspace.label", defaultValue: "Pin/Unpin Workspace")
             case .closeTab: return String(localized: "menu.file.closeTab", defaultValue: "Close Tab")
             case .closeOtherTabsInPane: return String(localized: "menu.file.closeOtherTabs", defaultValue: "Close Other Tabs in Pane")
             case .closeWorkspace: return String(localized: "shortcut.closeWorkspace.label", defaultValue: "Close Workspace")
@@ -308,6 +310,8 @@ enum KeyboardShortcutSettings {
                 return StoredShortcut(key: "r", command: true, shift: true, option: false, control: false)
             case .editWorkspaceDescription:
                 return StoredShortcut(key: "e", command: true, shift: false, option: true, control: false)
+            case .pinWorkspace:
+                return StoredShortcut(key: "o", command: true, shift: false, option: true, control: false)
             case .closeTab:
                 return StoredShortcut(key: "w", command: true, shift: false, option: false, control: false)
             case .closeOtherTabsInPane:

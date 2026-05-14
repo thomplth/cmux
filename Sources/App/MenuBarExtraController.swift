@@ -129,10 +129,6 @@ final class MenuBarExtraController: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
 
-        checkForUpdatesItem.target = self
-        checkForUpdatesItem.action = #selector(checkForUpdatesAction)
-        menu.addItem(checkForUpdatesItem)
-
         preferencesItem.target = self
         preferencesItem.action = #selector(preferencesAction)
         menu.addItem(preferencesItem)

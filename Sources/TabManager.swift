@@ -3998,6 +3998,11 @@ class TabManager: ObservableObject {
         tab.setTerminalScrollBarHidden(hidden)
     }
 
+    func togglePinCurrentWorkspace() {
+        guard let selectedTabId else { return }
+        togglePin(tabId: selectedTabId)
+    }
+
     func togglePin(tabId: UUID) {
         guard let index = tabs.firstIndex(where: { $0.id == tabId }) else { return }
         let tab = tabs[index]
@@ -4345,10 +4350,10 @@ class TabManager: ObservableObject {
     func closeWorkspaceWithConfirmation(_ workspace: Workspace) -> Bool {
         if workspace.isPinned {
             guard confirmPinnedWorkspaceClose(source: .workspace) else { return false }
-            closeWorkspaceIfRunningProcess(workspace, requiresConfirmation: false)
+            closeWorkspaceIfRunningProcess(workspace, requiresConfirmation: true)
             return true
         }
-        closeWorkspaceIfRunningProcess(workspace)
+        closeWorkspaceIfRunningProcess(workspace, requiresConfirmation: false)
         return true
     }
 
@@ -5570,50 +5575,24 @@ class TabManager: ObservableObject {
         tab.moveFocus(direction: direction)
     }
 
-    /// Focus the previous pane: tries Up first, then Left (landing on the bottom-most pane in
-    /// that column); if neither has a neighbour, cycles to the last pane in reading order.
+    /// Focus the previous pane in reading order, wrapping from first to last.
     func movePaneFocusPrevious() {
         guard let selectedTabId,
               let tab = tabs.first(where: { $0.id == selectedTabId }),
               let focusedPaneId = tab.bonsplitController.focusedPaneId else { return }
-        if tab.bonsplitController.adjacentPane(to: focusedPaneId, direction: .up) != nil {
-            tab.moveFocus(direction: .up)
-        } else if let leftId = tab.bonsplitController.adjacentPane(to: focusedPaneId, direction: .left) {
-            // Traverse to the bottom-most pane in the left column so that cycling back visits
-            // panes bottom-to-top (e.g. C → B → A, not C → A).
-            var targetId = leftId
-            while let downId = tab.bonsplitController.adjacentPane(to: targetId, direction: .down) {
-                targetId = downId
-            }
-            tab.bonsplitController.focusPane(targetId)
-        } else {
-            let allPanes = tab.bonsplitController.allPaneIds
-            guard allPanes.count > 1, let idx = allPanes.firstIndex(of: focusedPaneId) else { return }
-            tab.bonsplitController.focusPane(allPanes[(idx - 1 + allPanes.count) % allPanes.count])
-        }
+        let allPanes = tab.bonsplitController.allPaneIds
+        guard allPanes.count > 1, let idx = allPanes.firstIndex(of: focusedPaneId) else { return }
+        tab.bonsplitController.focusPane(allPanes[(idx - 1 + allPanes.count) % allPanes.count])
     }
 
-    /// Focus the next pane: tries Down first, then Right (landing on the top-most pane in
-    /// that column); if neither has a neighbour, cycles to the first pane in reading order.
+    /// Focus the next pane in reading order, wrapping from last to first.
     func movePaneFocusNext() {
         guard let selectedTabId,
               let tab = tabs.first(where: { $0.id == selectedTabId }),
               let focusedPaneId = tab.bonsplitController.focusedPaneId else { return }
-        if tab.bonsplitController.adjacentPane(to: focusedPaneId, direction: .down) != nil {
-            tab.moveFocus(direction: .down)
-        } else if let rightId = tab.bonsplitController.adjacentPane(to: focusedPaneId, direction: .right) {
-            // Traverse to the top-most pane in the right column so that cycling forward visits
-            // panes top-to-bottom (e.g. B → C-top, not B → C-bottom).
-            var targetId = rightId
-            while let upId = tab.bonsplitController.adjacentPane(to: targetId, direction: .up) {
-                targetId = upId
-            }
-            tab.bonsplitController.focusPane(targetId)
-        } else {
-            let allPanes = tab.bonsplitController.allPaneIds
-            guard allPanes.count > 1, let idx = allPanes.firstIndex(of: focusedPaneId) else { return }
-            tab.bonsplitController.focusPane(allPanes[(idx + 1) % allPanes.count])
-        }
+        let allPanes = tab.bonsplitController.allPaneIds
+        guard allPanes.count > 1, let idx = allPanes.firstIndex(of: focusedPaneId) else { return }
+        tab.bonsplitController.focusPane(allPanes[(idx + 1) % allPanes.count])
     }
 
     // MARK: - Recent Tab History Navigation

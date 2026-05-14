@@ -5231,3 +5231,48 @@ final class SidebarWorkspaceShortcutHintMetricsTests: XCTestCase {
         XCTAssertGreaterThan(widened, base)
     }
 }
+
+// MARK: - Workspace Pin Toggle
+
+@MainActor
+final class WorkspacePinToggleTests: XCTestCase {
+
+    func testTogglePinCurrentWorkspacePinsSelectedWorkspace() {
+        let manager = TabManager()
+        guard let workspace = manager.selectedWorkspace else {
+            XCTFail("Expected initial workspace")
+            return
+        }
+        XCTAssertFalse(workspace.isPinned)
+
+        manager.togglePinCurrentWorkspace()
+        XCTAssertTrue(workspace.isPinned)
+
+        manager.togglePinCurrentWorkspace()
+        XCTAssertFalse(workspace.isPinned)
+    }
+
+    func testTogglePinReordersPinnedToTop() {
+        let manager = TabManager()
+        let second = manager.addWorkspace()
+        let third = manager.addWorkspace()
+        manager.selectWorkspace(third)
+
+        manager.togglePinCurrentWorkspace()
+
+        XCTAssertTrue(third.isPinned)
+        XCTAssertEqual(manager.tabs.first?.id, third.id,
+                       "Pinned workspace should move to the top")
+    }
+
+    func testNotificationReorderSkipsPinnedWorkspace() {
+        let manager = TabManager()
+        let second = manager.addWorkspace()
+        manager.setPinned(second, pinned: true)
+
+        manager.moveTabToTopForNotification(second.id)
+
+        XCTAssertEqual(manager.tabs.first?.id, second.id,
+                       "Pinned workspace should not be reordered by notifications")
+    }
+}

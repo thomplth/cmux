@@ -20,6 +20,7 @@ extension SidebarWorkspaceSnapshotBuilder.Snapshot {
         return Self(
             presentationKey: snapshot.presentationKey,
             title: snapshot.title,
+            prioritizedAutoTitle: prioritizedAutoTitle,
             customDescription: snapshot.customDescription,
             isPinned: snapshot.isPinned,
             customColorHex: snapshot.customColorHex,
