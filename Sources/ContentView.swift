@@ -9216,8 +9216,10 @@ struct VerticalTabsSidebar: View {
 
         ZStack(alignment: .bottomLeading) {
             workspaceScrollArea(renderContext: renderContext)
+#if DEBUG
             SidebarFooter(updateViewModel: updateViewModel, fileExplorerState: fileExplorerState, onSendFeedback: onSendFeedback)
                 .frame(maxWidth: .infinity, alignment: .leading)
+#endif
         }
         .accessibilityIdentifier("Sidebar")
         .ignoresSafeArea()
@@ -9331,8 +9333,10 @@ struct VerticalTabsSidebar: View {
                     }
                 }
                 .overlay(alignment: .bottom) {
+#if DEBUG
                     SidebarBottomScrim(height: sidebarBottomScrimHeight)
                         .allowsHitTesting(false)
+#endif
                 }
                 .overlay(alignment: .top) {
                     // The sidebar top strip remains draggable and handles
@@ -9715,8 +9719,8 @@ enum ShortcutHintDebugSettings {
     static let defaultRightSidebarFocusHintX = -1.6
     static let defaultRightSidebarFocusHintY = 1.7
     static let defaultAlwaysShowHints = false
-    static let defaultShowHintsOnCommandHold = true
-    static let defaultShowHintsOnControlHold = true
+    static let defaultShowHintsOnCommandHold = false
+    static let defaultShowHintsOnControlHold = false
 
     static let offsetRange: ClosedRange<Double> = -20...20
 

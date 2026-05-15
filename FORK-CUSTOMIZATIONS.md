@@ -103,7 +103,24 @@ Unpinned workspaces close immediately without confirmation, even with running pr
 |------|--------|
 | Files | `scripts/ensure-ghosttykit.sh`, `scripts/build-ghostty-cli-helper.sh` |
 
-## 10. Defaults Migration
+## 10. Sidebar Bottom Scrim and Help Button Hidden
+
+**Behavior:** The grey gradient overlay at the bottom of the sidebar and the help (?) button in the bottom-left corner are hidden in Release builds. They remain visible in Debug builds.
+
+| Item | Detail |
+|------|--------|
+| Files | `ContentView.swift` (bottom scrim overlay and `SidebarFooter` gated with `#if DEBUG`) |
+
+## 11. Shortcut Hints Disabled
+
+**Behavior:** The keyboard shortcut hints (⌘1/2/3, ⌃1/2/3) that appear when holding Command or Control keys are disabled by default.
+
+| Item | Detail |
+|------|--------|
+| Setting | `defaultShowHintsOnCommandHold = false`, `defaultShowHintsOnControlHold = false` |
+| Files | `ContentView.swift` (`ShortcutHintDebugSettings`) |
+
+## 12. Defaults Migration
 
 One-time migrations applied on first launch:
 
@@ -132,3 +149,5 @@ When pulling from `manaflow-ai/cmux`, verify:
 - [ ] `prioritizedAutoTitle` and activity row rendering intact
 - [ ] Defaults migrations (v1, v2) intact
 - [ ] No top padding/scrim overlay when `sidebarTopScrimEnabled=false`
+- [ ] Bottom scrim and `SidebarFooter` still gated with `#if DEBUG`
+- [ ] `defaultShowHintsOnCommandHold` and `defaultShowHintsOnControlHold` are still `false`
